@@ -1,7 +1,7 @@
 # openweixin
 
 一个开源桥接器，把微信消息接入任何 OpenAI 兼容 Agent。  
-项目思路参考了 [wechat-to-anything](https://github.com/kellyvv/wechat-to-anything)，但这里做成了可二次开发的 TypeScript 工程结构（CLI + 网关 + 路由 + 协议解析）。
+，并可二次开发的 TypeScript 工程结构（CLI + 网关 + 路由 + 协议解析）。
 
 ## 能力
 
