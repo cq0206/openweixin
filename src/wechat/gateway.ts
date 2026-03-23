@@ -53,6 +53,8 @@ export class WechatGateway implements BridgeGateway {
 
     const bot = WechatyBuilder.build(options);
 
+    console.log("[openweixin] login state is persisted by the puppet service and reused on next launch when available");
+
     bot.on("scan", (qrcode: string, status: number) => {
       if (qrcode) {
         console.log(`\n[openweixin] scan status=${status}, use WeChat to scan:\n`);
@@ -117,4 +119,3 @@ export class WechatGateway implements BridgeGateway {
     console.log("[openweixin] bot started");
   }
 }
-

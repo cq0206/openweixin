@@ -17,13 +17,29 @@
 
 ## 快速开始
 
-### 1) 安装依赖
+### 1) 直接运行（推荐）
+
+```bash
+# 选你喜欢的 Agent：
+npx openweixin --codex
+npx openweixin --gemini
+npx openweixin --claude
+npx openweixin --openclaw
+
+# 或直接传 URL：
+npx openweixin http://your-agent:8000/v1
+```
+
+首次使用：终端弹出二维码 -> 微信扫码 -> 完成。  
+后续运行会自动复用登录态（由 Wechaty puppet 持久化）。
+
+### 2) 本地开发安装依赖
 
 ```bash
 npm install
 ```
 
-### 2) 准备环境变量
+### 3) 准备环境变量
 
 ```bash
 cp .env.example .env
@@ -35,13 +51,13 @@ cp .env.example .env
 - `WECHATY_PUPPET_SERVICE_TOKEN`
 - `OPENAI_API_KEY`（或命令行 `--api-key`）
 
-### 3) 启动一个本地示例 Agent（可选）
+### 4) 启动一个本地示例 Agent（可选）
 
 ```bash
 node examples/mock-agent.mjs
 ```
 
-### 4) 启动 openweixin（快速模式）
+### 5) 启动 openweixin（本地源码）
 
 可以直接一条命令：
 

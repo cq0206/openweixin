@@ -182,6 +182,14 @@ export function parseConfig(argv: string[] = process.argv): RuntimeConfig {
     .option("--wechaty-puppet <name>", "wechaty puppet name", process.env.WECHATY_PUPPET)
     .option("--wechaty-token <token>", "wechaty puppet service token", process.env.WECHATY_PUPPET_SERVICE_TOKEN)
     .option("--media-dir <path>", "directory for incoming media temp files", process.env.OPENWEIXIN_MEDIA_DIR ?? ".openweixin-media")
+    .addHelpText("after", `
+Quick start:
+  npx openweixin --codex
+  npx openweixin --gemini
+  npx openweixin --claude
+  npx openweixin --openclaw
+  npx openweixin http://your-agent:8000/v1
+`)
     .showHelpAfterError();
 
   program.parse(argv);
