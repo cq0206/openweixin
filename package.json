@@ -1,0 +1,41 @@
+{
+  "name": "openweixin",
+  "version": "0.1.0",
+  "description": "把微信接入任何 OpenAI 兼容 Agent 的开源桥接器",
+  "type": "module",
+  "main": "dist/index.js",
+  "bin": {
+    "openweixin": "dist/cli.js",
+    "owx": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.json",
+    "dev": "node --import tsx src/cli.ts",
+    "start": "node dist/cli.js",
+    "test": "node --test --import tsx test/**/*.test.ts"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "keywords": [
+    "wechat",
+    "agent",
+    "openai",
+    "gateway",
+    "wechaty",
+    "multimodal"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "commander": "^12.1.0",
+    "dotenv": "^16.4.5",
+    "file-box": "^1.4.15",
+    "qrcode-terminal": "^0.12.0",
+    "wechaty": "^1.20.2"
+  },
+  "devDependencies": {
+    "@types/node": "^22.13.8",
+    "tsx": "^4.19.2",
+    "typescript": "^5.8.2"
+  }
+}

@@ -1,0 +1,7 @@
+node_modules
+dist
+.DS_Store
+.env
+.openweixin-media
+npm-debug.log*
+.npm-cache
