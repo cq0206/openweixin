@@ -22,9 +22,11 @@ export type RuntimeConfig = {
   mediaDir: string;
 };
 
+type QuickAgentOption = boolean | string | undefined;
+
 type ParsedArgs = {
   agent: string[];
-  default: string;
+  default?: string;
   model: string;
   apiKey?: string;
   apiKeyEnv: string;
@@ -35,6 +37,17 @@ type ParsedArgs = {
   wechatyPuppet?: string;
   wechatyToken?: string;
   mediaDir: string;
+  codex?: QuickAgentOption;
+  gemini?: QuickAgentOption;
+  claude?: QuickAgentOption;
+  openclaw?: QuickAgentOption;
+};
+
+type QuickAgentPreset = {
+  name: "codex" | "gemini" | "claude" | "openclaw";
+  option: QuickAgentOption;
+  envName: string;
+  defaultUrl: string;
 };
 
 function parseAgentSpec(spec: string): { name: string; baseUrl: string } {
@@ -50,11 +63,86 @@ function parseAgentSpec(spec: string): { name: string; baseUrl: string } {
   return { name, baseUrl };
 }
 
+function resolveQuickUrl(option: QuickAgentOption, envName: string, defaultUrl: string): string | undefined {
+  if (typeof option === "string") {
+    return option.trim();
+  }
+  if (option === true) {
+    return process.env[envName]?.trim() || defaultUrl;
+  }
+  return undefined;
+}
+
+function buildQuickAgents(args: ParsedArgs, apiKey: string | undefined, model: string): AgentConfig[] {
+  const presets: QuickAgentPreset[] = [
+    {
+      name: "codex",
+      option: args.codex,
+      envName: "OPENWEIXIN_CODEX_URL",
+      defaultUrl: "http://127.0.0.1:8787/v1",
+    },
+    {
+      name: "gemini",
+      option: args.gemini,
+      envName: "OPENWEIXIN_GEMINI_URL",
+      defaultUrl: "http://127.0.0.1:8788/v1",
+    },
+    {
+      name: "claude",
+      option: args.claude,
+      envName: "OPENWEIXIN_CLAUDE_URL",
+      defaultUrl: "http://127.0.0.1:8789/v1",
+    },
+    {
+      name: "openclaw",
+      option: args.openclaw,
+      envName: "OPENWEIXIN_OPENCLAW_URL",
+      defaultUrl: "http://127.0.0.1:8800/v1",
+    },
+  ];
+
+  const agents: AgentConfig[] = [];
+  for (const preset of presets) {
+    const url = resolveQuickUrl(preset.option, preset.envName, preset.defaultUrl);
+    if (!url) {
+      continue;
+    }
+    agents.push({
+      name: preset.name,
+      baseUrl: url,
+      apiKey,
+      model,
+    });
+  }
+
+  return agents;
+}
+
 function buildAgents(args: ParsedArgs, positionalAgentUrl?: string): AgentConfig[] {
   const apiKey = args.apiKey ?? process.env[args.apiKeyEnv];
   const model = args.model;
 
-  if (args.agent.length === 0 && positionalAgentUrl) {
+  const explicitAgents: AgentConfig[] = args.agent.map((spec) => {
+    const parsed = parseAgentSpec(spec);
+    return {
+      name: parsed.name,
+      baseUrl: parsed.baseUrl,
+      apiKey,
+      model,
+    };
+  });
+
+  const quickAgents = buildQuickAgents(args, apiKey, model);
+  const mergedAgents = [...explicitAgents];
+  const names = new Set(mergedAgents.map((a) => a.name));
+  for (const agent of quickAgents) {
+    if (!names.has(agent.name)) {
+      mergedAgents.push(agent);
+      names.add(agent.name);
+    }
+  }
+
+  if (mergedAgents.length === 0 && positionalAgentUrl) {
     return [
       {
         name: "default",
@@ -65,15 +153,7 @@ function buildAgents(args: ParsedArgs, positionalAgentUrl?: string): AgentConfig
     ];
   }
 
-  return args.agent.map((spec) => {
-    const parsed = parseAgentSpec(spec);
-    return {
-      name: parsed.name,
-      baseUrl: parsed.baseUrl,
-      apiKey,
-      model,
-    };
-  });
+  return mergedAgents;
 }
 
 export function parseConfig(argv: string[] = process.argv): RuntimeConfig {
@@ -87,7 +167,11 @@ export function parseConfig(argv: string[] = process.argv): RuntimeConfig {
       prev.push(v);
       return prev;
     }, [])
-    .option("--default <name>", "default agent name", process.env.OPENWEIXIN_DEFAULT_AGENT ?? "default")
+    .option("--codex [url]", "quick add codex agent (uses OPENWEIXIN_CODEX_URL or default local URL)")
+    .option("--gemini [url]", "quick add gemini agent (uses OPENWEIXIN_GEMINI_URL or default local URL)")
+    .option("--claude [url]", "quick add claude agent (uses OPENWEIXIN_CLAUDE_URL or default local URL)")
+    .option("--openclaw [url]", "quick add openclaw agent (uses OPENWEIXIN_OPENCLAW_URL or default local URL)")
+    .option("--default <name>", "default agent name", process.env.OPENWEIXIN_DEFAULT_AGENT)
     .option("--model <name>", "model name used for chat completions", process.env.OPENWEIXIN_MODEL ?? "gpt-4.1-mini")
     .option("--api-key <key>", "API key for all agents")
     .option("--api-key-env <envName>", "read API key from env var", process.env.OPENWEIXIN_API_KEY_ENV ?? "OPENAI_API_KEY")
@@ -111,7 +195,7 @@ export function parseConfig(argv: string[] = process.argv): RuntimeConfig {
   }
 
   const agentNames = new Set(agents.map((a) => a.name));
-  const defaultAgent = args.default;
+  const defaultAgent = (args.default || agents[0]?.name || "default").trim();
 
   if (!agentNames.has(defaultAgent)) {
     if (agents.length === 1) {

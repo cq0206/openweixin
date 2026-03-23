@@ -1,7 +1,7 @@
 # openweixin
 
 一个开源桥接器，把微信消息接入任何 OpenAI 兼容 Agent。  
-，并可二次开发的 TypeScript 工程结构（CLI + 网关 + 路由 + 协议解析）。
+并做成可二次开发的 TypeScript 工程结构（CLI + 网关 + 路由 + 协议解析）。
 
 ## 能力
 
@@ -41,7 +41,24 @@ cp .env.example .env
 node examples/mock-agent.mjs
 ```
 
-### 4) 启动 openweixin
+### 4) 启动 openweixin（快速模式）
+
+可以直接一条命令：
+
+```bash
+npm run dev -- --codex
+npm run dev -- --gemini
+npm run dev -- --claude
+npm run dev -- --openclaw
+```
+
+也支持给快捷参数直接传 URL：
+
+```bash
+npm run dev -- --codex http://127.0.0.1:9001/v1
+```
+
+### 5) 启动 openweixin（通用模式）
 
 单 Agent：
 
@@ -71,6 +88,10 @@ npm run dev -- \
 ```bash
 openweixin [agentUrl]
   --agent <name=url>            多个 Agent（可重复）
+  --codex [url]                 快捷接入 codex
+  --gemini [url]                快捷接入 gemini
+  --claude [url]                快捷接入 claude
+  --openclaw [url]              快捷接入 openclaw
   --default <name>              默认 Agent 名
   --model <name>                请求模型名（默认 gpt-4.1-mini）
   --api-key <key>               API Key（也可走环境变量）
@@ -83,6 +104,10 @@ openweixin [agentUrl]
   --wechaty-token <token>       Wechaty puppet token
   --media-dir <path>            媒体临时目录
 ```
+
+说明：
+- 使用 `--codex` 时，优先读 `OPENWEIXIN_CODEX_URL`，否则默认 `http://127.0.0.1:8787/v1`
+- `--gemini/--claude/--openclaw` 同理，分别读取对应 `OPENWEIXIN_*_URL`
 
 ## 开发
 
@@ -117,4 +142,3 @@ src/
 ## License
 
 MIT
-
